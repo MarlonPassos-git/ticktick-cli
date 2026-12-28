@@ -1,12 +1,12 @@
 # CLI and MCP coverage
 
-This fork's `next` branch combines the seven changes in the [review index](https://github.com/MarlonPassos-git/ticktick-cli/pull/1). Run `ticktick-cli mcp --extended` to use them over stdio, or add `--extended` to an existing HTTP launch command. Restart the client to refresh its tools.
+This fork combines [seven changes](https://github.com/MarlonPassos-git/ticktick-cli/pull/1) on `next`. Start with `ticktick-cli mcp` for stdio or `ticktick-cli mcp --http` for HTTP. Restart the client to refresh its tools.
 
 | Interface | CLI data operations available | MCP tools | Resources |
 | --- | ---: | ---: | ---: |
-| Default server, tools alone | 59 of 68 | 57 | 4 |
-| Default server including profile and settings resources | 61 of 68 | 57 | 4 |
-| Extended server, tools alone | 68 of 68 | 74 | 4 |
+| Upstream `b7461b8`, tools alone | 59 of 68 | 57 | 4 |
+| Upstream `b7461b8` including profile and settings resources | 61 of 68 | 57 | 4 |
+| This fork, tools alone | 68 of 68 | 74 | 4 |
 
 The count covers the 68 leaf commands that operate on TickTick data at `b7461b8`. It excludes the six local commands `login`, `logout`, `init`, `mcp`, `completions` and `usage`. The CLI keeps responsibility for credentials, shell setup, server startup and help. Coverage measures available operations. The transports, response envelopes and failure handling differ.
 
@@ -14,7 +14,7 @@ The count covers the 68 leaf commands that operate on TickTick data at `b7461b8`
 
 Within each row the tools follow CLI order. **Bold** names add a previously missing operation or a tool for a resource-only operation. The count includes each leaf once, even when it also has a batch or date-range variant.
 
-| CLI group | Commands | Count | Extended MCP tools |
+| CLI group | Commands | Count | MCP tools |
 | --- | --- | ---: | --- |
 | `task` | list, get, add, edit, complete, delete, move | 7 | `list_tasks`, `get_task`, `add_task`, `edit_task`, `complete_task`, `delete_task`, `move_task` |
 | `task` | assign, unassign, subtask, unparent, search, filter, trash | 7 | `assign_task`, `unassign_task`, `set_subtask`, `unparent_task`, `search_tasks`, `filter_tasks`, `list_trash` |
@@ -41,7 +41,7 @@ The remaining nine tools are six batch variants (`add_tasks`, `edit_tasks`, `mov
 - Use `get_task` to inspect the raw `repeatFlag`. Omit `repeat` and `clear_repeat` on unrelated edits. Clear a rule only with `clear_repeat: true`. Use `complete_task` once to finish an occurrence and read the original ID again. Only the service can advance an occurrence. If the outcome is unclear, retry reads and check completed history before considering another write.
 - Use arrays for CLI multi-value or stdin input. `complete_task` takes `task_ids` grouped by project. For batch edits and creates, check the ordered results before retrying anything. `move_tasks` uses one write and can read each destination with `fetch_tasks: true`. Existing bulk tools vary in whether they stop after a failure. A transport success alone cannot establish that every item succeeded.
 - Set `reminders: []` to omit the default alert on creation or to clear existing alerts. Set `tags: []` to clear tags. Editing `items` replaces the checklist with unchecked entries. Set `remove_folder: true` to detach a project from its folder.
-- For CLI-style time windows use `query_events` or `query_focus_log`. Both take optional UTC calendar dates. Calendar ends at the supplied midnight. Focus includes the whole end date. In extended mode, completed tasks across all projects default to 50 results and habit history starts 30 days ago in UTC.
+- For CLI-style time windows use `query_events` or `query_focus_log`. Both take optional UTC calendar dates. Calendar ends at the supplied midnight. Focus includes the whole end date. Completed tasks across all projects default to 50 results and habit history starts 30 days ago in UTC.
 - V2-backed tools still need a valid session. Starting a timer and saving a historical focus record are separate operations. Calendar access is read-only. Scheduling a task does not create an external meeting or send invitations.
 
 Run `make check` to check formatting, Clippy and the offline suite. The integration cases in `tests/mcp_parity.rs` use a mock API to test combinations across changes. The ignored live API tests can modify account data and are excluded from this check.

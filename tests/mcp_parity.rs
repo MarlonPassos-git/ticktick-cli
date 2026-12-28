@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{HEX_PROJECT, McpBuilder, v1};
+use common::{HEX_PROJECT, v1};
 use httpmock::prelude::*;
 use serde_json::json;
 
@@ -15,7 +15,7 @@ fn batch_previews_keep_the_weekly_rule_and_apply_cli_date_inference() {
         when.any_request();
         then.status(500);
     });
-    let mut c = McpBuilder::new(&server).extended().start();
+    let mut c = common::start(&server);
     let rows = c
         .call_tool(
             "add_tasks",
@@ -60,7 +60,7 @@ fn batch_edits_can_schedule_clear_and_preserve_independent_rules() {
         }));
         then.status(200).json_body(json!({"id":"c"}));
     });
-    let mut c = McpBuilder::new(&server).extended().start();
+    let mut c = common::start(&server);
     c.call_tool(
         "edit_tasks",
         json!({"tasks":[
@@ -95,7 +95,7 @@ fn completion_uses_one_dedicated_request_and_readback_keeps_the_server_rule() {
         when.any_request();
         then.status(500);
     });
-    let mut c = McpBuilder::new(&server).extended().start();
+    let mut c = common::start(&server);
     let args = json!({"task_id":"a","project":HEX_PROJECT});
     c.call_tool("complete_task", args.clone()).ok();
     let result = c.call_tool("get_task", args).ok().json();

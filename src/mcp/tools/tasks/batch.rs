@@ -193,7 +193,7 @@ impl TickTickServer {
             if p.tasks.iter().any(|t| t.title.trim().is_empty()) {
                 return Err("title must be non-empty for every task".to_string());
             }
-            per_task(p.tasks, |t| &t.title, |t| add_task(t, true))
+            per_task(p.tasks, |t| &t.title, add_task)
         })
         .await
     }
@@ -213,7 +213,7 @@ impl TickTickServer {
             if p.tasks.iter().any(|t| t.project.trim().is_empty()) {
                 return Err("project must be a non-empty name or ID".to_string());
             }
-            per_task(p.tasks, |t| &t.task_id, |t| edit_task(t, true))
+            per_task(p.tasks, |t| &t.task_id, edit_task)
         })
         .await
     }

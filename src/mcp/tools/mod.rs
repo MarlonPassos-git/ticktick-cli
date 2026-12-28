@@ -16,7 +16,7 @@ mod tasks;
 
 use std::sync::Arc;
 
-use jiff::{Span, Timestamp, civil::Date, tz::TimeZone};
+use jiff::civil::Date;
 use rmcp::handler::server::router::tool::ToolRouter;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -33,78 +33,8 @@ pub fn output_schemas() -> Map<String, Value> {
     serde_json::from_str(OUTPUT_SCHEMAS).expect("output_schemas.json is a JSON object")
 }
 
-const CLI_COMPLETED_LIMIT: i64 = 50;
-const CLI_HABIT_AFTER: &str = "30 days ago";
-
-/// Apply CLI defaults before Serde fills in Python defaults. Clients may
-/// echo the relative date from tools/list even after the UTC date changes.
-pub(super) fn apply_query_defaults(name: &str, args: &mut Map<String, Value>) {
-    match name {
-        "list_tasks" => {
-            args.entry("limit").or_insert(CLI_COMPLETED_LIMIT.into());
-        }
-        "habit_log"
-            if args
-                .get("after")
-                .is_none_or(|value| value == CLI_HABIT_AFTER) =>
-        {
-            let today = Timestamp::now().to_zoned_datetime(TimeZone::UTC).date();
-            args.insert(
-                "after".into(),
-                (today - Span::new().days(30)).to_string().into(),
-            );
-        }
-        _ => {}
-    }
-}
-
-pub fn router(extended: bool) -> ToolRouter<TickTickServer> {
+pub fn router() -> ToolRouter<TickTickServer> {
     let mut router = routes();
-    if extended {
-        router += TickTickServer::project_archives_router();
-        router += TickTickServer::habit_archives_router();
-        router += TickTickServer::focus_timers_router();
-        router += TickTickServer::calendar_query_router()
-            + TickTickServer::focus_query_router()
-            + TickTickServer::account_router();
-        router += TickTickServer::task_batches_router();
-
-        let tasks = router.map.get_mut("list_tasks").expect("list_tasks route");
-        Arc::make_mut(&mut tasks.attr.input_schema)["properties"]["limit"]["default"] =
-            CLI_COMPLETED_LIMIT.into();
-        let habits = router.map.get_mut("habit_log").expect("habit_log route");
-        let after = &mut Arc::make_mut(&mut habits.attr.input_schema)["properties"]["after"];
-        after["default"] = CLI_HABIT_AFTER.into();
-        after["description"] = format!(
-            "Return check-ins after '{CLI_HABIT_AFTER}' (UTC), 'today', 'yesterday', or YYYY-MM-DD."
-        )
-        .into();
-
-        // A recurring task keeps its ID when TickTick advances to the next occurrence.
-        let complete = &mut router
-            .map
-            .get_mut("complete_task")
-            .expect("complete_task route")
-            .attr;
-        complete.annotations.get_or_insert_default().idempotent_hint = Some(false);
-        if let Some(description) = &mut complete.description {
-            description.to_mut().push_str("\n\nFor recurring tasks, complete each occurrence once. If the result is uncertain, read the task and its history before retrying.");
-        }
-    } else {
-        for route in router.map.values_mut() {
-            let schema = Arc::make_mut(&mut route.attr.input_schema);
-            if let Some(props) = schema.get_mut("properties").and_then(Value::as_object_mut)
-                && !props.is_empty()
-            {
-                props.retain(|_, prop| prop.get("x-cli").is_none());
-                // rmcp uses a smaller schema for a tool that takes no parameters.
-                if props.is_empty() {
-                    schema.remove("$schema");
-                    schema.remove("additionalProperties");
-                }
-            }
-        }
-    }
     for (name, schema) in output_schemas() {
         let Value::Object(schema) = schema else {
             panic!("output schema for {name} is not an object");
@@ -142,17 +72,24 @@ pub fn structured(schema: &Map<String, Value>, text: &str) -> Option<Value> {
 
 fn routes() -> ToolRouter<TickTickServer> {
     TickTickServer::tasks_router()
+        + TickTickServer::task_batches_router()
         + TickTickServer::projects_router()
+        + TickTickServer::project_archives_router()
         + TickTickServer::tags_router()
         + TickTickServer::sync_router()
+        + TickTickServer::account_router()
         + TickTickServer::calendar_router()
+        + TickTickServer::calendar_query_router()
         + TickTickServer::columns_router()
         + TickTickServer::comments_router()
         + TickTickServer::countdowns_router()
         + TickTickServer::filters_router()
         + TickTickServer::focus_router()
+        + TickTickServer::focus_query_router()
+        + TickTickServer::focus_timers_router()
         + TickTickServer::folders_router()
         + TickTickServer::habits_router()
+        + TickTickServer::habit_archives_router()
         + TickTickServer::search_router()
 }
 

@@ -26,7 +26,7 @@ fn default_status() -> String {
 }
 
 fn default_limit() -> i64 {
-    100
+    50
 }
 
 fn default_priority() -> String {
@@ -68,7 +68,6 @@ pub struct AddTaskParams {
     pub title: String,
     /// Preview the task body without creating it. Named projects and columns may require reads.
     #[serde(default)]
-    #[schemars(extend("x-cli" = true))]
     pub dry_run: bool,
     /// Project name or ID. Supports fuzzy matching. Omit for inbox.
     #[serde(default)]
@@ -84,7 +83,6 @@ pub struct AddTaskParams {
     pub duration: Option<String>,
     /// Recurrence rule, e.g. "RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=TH".
     #[serde(default)]
-    #[schemars(extend("x-cli" = true))]
     pub repeat: Option<String>,
     /// Priority level: "none" (default), "low", "medium", "high".
     #[serde(default = "default_priority")]
@@ -134,11 +132,9 @@ pub struct EditTaskParams {
     pub start: Option<String>,
     /// Set a recurrence rule. Omit to leave the current rule unchanged.
     #[serde(default)]
-    #[schemars(extend("x-cli" = true))]
     pub repeat: Option<String>,
     /// Remove the recurrence rule. Mutually exclusive with repeat.
     #[serde(default)]
-    #[schemars(extend("x-cli" = true))]
     pub clear_repeat: bool,
     /// New priority: "none", "low", "medium", "high".
     #[serde(default)]
@@ -154,15 +150,12 @@ pub struct EditTaskParams {
     pub desc: Option<String>,
     /// Remove the markdown content. Mutually exclusive with content.
     #[serde(default)]
-    #[schemars(extend("x-cli" = true))]
     pub clear_content: bool,
     /// Remove the description. Mutually exclusive with desc.
     #[serde(default)]
-    #[schemars(extend("x-cli" = true))]
     pub clear_desc: bool,
     /// Replace the checklist with these unchecked items. Pass [] to remove all items.
     #[serde(default)]
-    #[schemars(extend("x-cli" = true))]
     pub items: Option<Vec<String>>,
     /// Set to true to remove the due date.
     #[serde(default)]
@@ -172,11 +165,9 @@ pub struct EditTaskParams {
     pub clear_start: bool,
     /// Compute the due date from a timed start, e.g. "30m" or "1h30m". Omit due.
     #[serde(default)]
-    #[schemars(extend("x-cli" = true))]
     pub duration: Option<String>,
     /// Explicitly set whether the task is all-day.
     #[serde(default)]
-    #[schemars(extend("x-cli" = true))]
     pub all_day: Option<bool>,
     /// IANA timezone for date interpretation.
     #[serde(default)]
@@ -325,11 +316,11 @@ fn cli_all_day(explicit: Option<bool>, due: Option<bool>, start: Option<bool>) -
     })
 }
 
-fn add_task(p: AddTaskParams, extended: bool) -> Result<Value, String> {
+fn add_task(p: AddTaskParams) -> Result<Value, String> {
     let due = nonempty(p.due);
     let start = nonempty(p.start);
     let duration = nonempty(p.duration);
-    if extended && duration.is_some() && due.is_some() && start.is_some() {
+    if duration.is_some() && due.is_some() && start.is_some() {
         return Err("duration requires either start or due, not both".to_string());
     }
 
@@ -390,15 +381,11 @@ fn add_task(p: AddTaskParams, extended: bool) -> Result<Value, String> {
     if let Some(ref s) = parsed_start {
         fields.start_date = Some(set(s)?);
     }
-    if extended {
-        fields.is_all_day = cli_all_day(
-            p.all_day,
-            parsed_due.as_ref().map(ParsedDateTime::is_all_day),
-            parsed_start.as_ref().map(ParsedDateTime::is_all_day),
-        );
-    } else if let Some(date) = parsed_due.as_ref().or(parsed_start.as_ref()) {
-        fields.is_all_day = Some(p.all_day.unwrap_or(date.is_all_day()));
-    }
+    fields.is_all_day = cli_all_day(
+        p.all_day,
+        parsed_due.as_ref().map(ParsedDateTime::is_all_day),
+        parsed_start.as_ref().map(ParsedDateTime::is_all_day),
+    );
 
     if let Some(duration) = duration {
         let dur = parse_duration(&duration)?;
@@ -411,17 +398,10 @@ fn add_task(p: AddTaskParams, extended: bool) -> Result<Value, String> {
             );
         }
         let end = base.add_duration(&dur)?;
-        match (&parsed_start, &parsed_due) {
-            (Some(_), None) => {
-                fields.due_date = Some(set(&end)?);
-            }
-            (None, Some(d)) => {
-                fields.start_date = Some(set(d)?);
-                fields.due_date = Some(set(&end)?);
-            }
-            // Both given: Python leaves them as they are.
-            _ => {}
+        if parsed_start.is_none() {
+            fields.start_date = Some(set(base)?);
         }
+        fields.due_date = Some(set(&end)?);
     }
 
     if let Some(ref tz) = tz {
@@ -457,7 +437,7 @@ fn text_edit(
     }
 }
 
-fn edit_task(p: EditTaskParams, extended: bool) -> Result<Value, String> {
+fn edit_task(p: EditTaskParams) -> Result<Value, String> {
     if p.duration.is_some() && (p.due.is_some() || p.clear_due || p.clear_start) {
         return Err("duration conflicts with due, clear_due or clear_start".to_string());
     }
@@ -498,11 +478,7 @@ fn edit_task(p: EditTaskParams, extended: bool) -> Result<Value, String> {
     } else if p.duration.is_some() {
         return Err("duration requires start with a time (YYYY-MM-DDTHH:MM)".to_string());
     }
-    fields.is_all_day = if extended {
-        cli_all_day(p.all_day, due_all_day, start_all_day)
-    } else {
-        due_all_day
-    };
+    fields.is_all_day = cli_all_day(p.all_day, due_all_day, start_all_day);
 
     // Resolving an uncached inbox can create a probe task, so validate first.
     let pid = resolve_project_id(&p.project)?;
@@ -619,8 +595,7 @@ impl TickTickServer {
         )
     )]
     async fn add_task(&self, Parameters(p): Parameters<AddTaskParams>) -> ToolResult {
-        let extended = self.extended;
-        run(move || add_task(p, extended)).await
+        run(move || add_task(p)).await
     }
 
     #[tool(
@@ -633,16 +608,15 @@ impl TickTickServer {
         )
     )]
     async fn edit_task(&self, Parameters(p): Parameters<EditTaskParams>) -> ToolResult {
-        let extended = self.extended;
-        run(move || edit_task(p, extended)).await
+        run(move || edit_task(p)).await
     }
 
     #[tool(
-        description = "Mark one or more tasks as complete.\n\nPass `task_id` for a single task, or `task_ids` for several. Several tasks are completed with the batch endpoint in chunks of 50 instead of one request each.",
+        description = "Mark one or more tasks as complete.\n\nPass `task_id` for a single task, or `task_ids` for several. Several tasks are completed with the batch endpoint in chunks of 50 instead of one request each.\n\nFor recurring tasks, complete each occurrence once. If the result is uncertain, read the task and its history before retrying.",
         annotations(
             read_only_hint = false,
             destructive_hint = false,
-            idempotent_hint = true,
+            idempotent_hint = false,
             open_world_hint = true
         )
     )]
