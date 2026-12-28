@@ -357,6 +357,13 @@ Dates without a `timezone` use `TICKTICK_TIMEZONE` (IANA name) if set, else the 
 
 Pass `dry_run: true` to `add_task` to inspect the request without creating a task. The result includes `dryRun: true`. Project and column names can trigger lookups. An uncached Inbox stays `inbox` and its column stays unresolved to avoid writing a temporary probe task.
 
+### Focus timers
+
+| Tool | Usage |
+| --- | --- |
+| `focus_start` | Start a pomodoro (default 25 minutes) or stopwatch with `mode` (`pomo` or `stopwatch`). Optional `duration_minutes` for pomodoros and `task_id` for either mode. Requires a v2 session. |
+| `focus_pause`, `focus_resume`, `focus_stop` | Control the current timer. Stop sends the CLI's drop and exit operations. To record historical work, use `focus_save`. |
+
 ### stdio (default)
 
 For an MCP client config such as Claude Code's `.mcp.json`:

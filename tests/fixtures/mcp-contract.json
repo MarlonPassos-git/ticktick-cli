@@ -2021,6 +2021,61 @@
         "additionalProperties": false,
         "properties": {}
       }
+    },
+    {
+      "name": "focus_start",
+      "description": "Start a live pomodoro or stopwatch, optionally linked to a task. Requires a v2 session token.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "duration_minutes": {
+            "default": 25,
+            "description": "Pomodoro duration in whole minutes (default 25). Ignored for a stopwatch.",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "pomo",
+            "description": "Timer mode: \"pomo\" (default) or \"stopwatch\".",
+            "type": "string"
+          },
+          "task_id": {
+            "default": null,
+            "description": "Optional ID of the task to focus on.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "focus_pause",
+      "description": "Pause the current live focus timer. Requires a v2 session token.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "focus_resume",
+      "description": "Resume the paused focus timer. Requires a v2 session token.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "focus_stop",
+      "description": "Stop the current focus timer by dropping and exiting it. Requires a v2 session token.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
     }
   ],
   "resources": [
