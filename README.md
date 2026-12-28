@@ -357,6 +357,13 @@ Dates without a `timezone` use `TICKTICK_TIMEZONE` (IANA name) if set, else the 
 
 Pass `dry_run: true` to `add_task` to inspect the request without creating a task. The result includes `dryRun: true`. Project and column names can trigger lookups. An uncached Inbox stays `inbox` and its column stays unresolved to avoid writing a temporary probe task.
 
+### Recurring tasks
+
+| Tool | Usage |
+| --- | --- |
+| `add_task`, `edit_task` | Set `repeat` to a TickTick rule such as `RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=TH`. Use `clear_repeat: true` on edit to end the series. Omit both to keep its rule. |
+| `complete_task` | A recurring task can keep its ID as it advances. If the call times out, check `get_task` and completion history before retrying. |
+
 ### stdio (default)
 
 For an MCP client config such as Claude Code's `.mcp.json`:
