@@ -362,6 +362,9 @@ Use `ticktick-cli mcp --extended` (or `"args": ["mcp", "--extended"]` in a clien
 | `add_task` | Set `dry_run: true` to preview the request with `dryRun: true`. Project and column names can trigger lookups. An uncached inbox stays `inbox` and its column stays unresolved, avoiding the temporary inbox probe. |
 | `add_task`, `edit_task` | Set `repeat` to a TickTick rule such as `RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=TH`. Use `clear_repeat: true` on edit to end the series. Omit both to keep its rule. |
 | `edit_task` | Set `start` with `duration` (e.g. `30m`) instead of `due`, or use `all_day` to change how a date is displayed. Replace the checklist with `items` (all unchecked) or remove it with `[]`. Use `clear_content` or `clear_desc` to remove the corresponding text. |
+| `list_projects`, `edit_project` | Use `archived: true` to list only closed projects. Set `kind` on edit to change the project type. |
+| `archive_projects`, `unarchive_projects` | Pass `projects` as a list of names or IDs. These operations set the closed flag and keep the tasks. |
+| `unarchive_habits` | Pass `habits` as a list of names or IDs. Restores the complete records with active status (v2). |
 
 ### stdio (default)
 

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `mcp --extended` opts into CLI extensions over stdio or HTTP. `add_task` accepts `dry_run: true` to preview the task without writing, even for an uncached inbox. Plain `mcp` keeps the Python contract.
 - `mcp --extended` accepts `repeat` on `add_task` and `edit_task`, and `clear_repeat` on `edit_task`. Omitting both leaves the rule untouched.
 - In `mcp --extended`, `edit_task` accepts a duration, an explicit all-day flag, checklist replacement and independent content or description removal.
+- `mcp --extended` adds `archive_projects`, `unarchive_projects`, `unarchive_habits`, an `archived` filter on `list_projects`, and `kind` on `edit_project`.
 
 ## [1.0.0-rc.7]
 
