@@ -357,6 +357,14 @@ Dates without a `timezone` use `TICKTICK_TIMEZONE` (IANA name) if set, else the 
 
 Pass `dry_run: true` to `add_task` to inspect the request without creating a task. The result includes `dryRun: true`. Project and column names can trigger lookups. An uncached Inbox stays `inbox` and its column stays unresolved to avoid writing a temporary probe task.
 
+### Task dates and content
+
+| Tool | Usage |
+| --- | --- |
+| `edit_task` | Set `start` with `duration` (e.g. `30m`) to compute `due`. Replace the checklist with `items` (all unchecked) or remove it with `[]`. Use `clear_content` or `clear_desc` to remove the corresponding text. |
+
+For `add_task` and `edit_task`, a time on either `start` or `due` makes the task timed. You can set `all_day` explicitly even without dates. With `duration`, supply a timed `start` and omit `due`. For compatibility, `add_task` also accepts a timed `due` as the start when `start` is omitted.
+
 ### stdio (default)
 
 For an MCP client config such as Claude Code's `.mcp.json`:
