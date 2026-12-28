@@ -50,7 +50,7 @@ fn batch_edits_can_schedule_clear_and_preserve_independent_rules() {
     });
     let clear = server.mock(|when, then| {
         when.method(POST).path(v1("/task/b")).json_body(json!({
-            "taskId":"b","projectId":HEX_PROJECT,"repeatFlag":"","desc":null
+            "taskId":"b","projectId":HEX_PROJECT,"repeatFlag":"","desc":""
         }));
         then.status(200).json_body(json!({"id":"b"}));
     });

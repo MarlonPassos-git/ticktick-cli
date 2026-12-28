@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `task edit --clear-repeat` and `edit_task` send an empty rule. The API accepts a null rule but leaves the previous recurrence in place.
+- `task edit --clear-content` and `--clear-desc` now send empty strings. The v1 API accepts null values but leaves the text unchanged.
 
 ## [1.0.0-rc.7]
 
