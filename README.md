@@ -357,6 +357,14 @@ Dates without a `timezone` use `TICKTICK_TIMEZONE` (IANA name) if set, else the 
 
 Pass `dry_run: true` to `add_task` to inspect the request without creating a task. The result includes `dryRun: true`. Project and column names can trigger lookups. An uncached Inbox stays `inbox` and its column stays unresolved to avoid writing a temporary probe task.
 
+### Calendar, focus and account queries
+
+| Tool | Usage |
+| --- | --- |
+| `query_events`, `query_focus_log` | Both accept optional `from_date` and `to_date` in `YYYY-MM-DD`. Calendar defaults to seven days either side of today, ending at UTC midnight. Focus defaults to the past 30 days and includes the entire final day when supplied. |
+| `list_tasks`, `habit_log` | Across all projects, completed tasks default to a `limit` of 50. Habit history defaults to `after: "30 days ago"`, calculated in UTC on each call. |
+| `get_profile`, `get_settings` | Read the CLI account profile (including status) and settings from clients without resource support. Both require a v2 session. |
+
 ### stdio (default)
 
 For an MCP client config such as Claude Code's `.mcp.json`:

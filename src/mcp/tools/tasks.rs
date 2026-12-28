@@ -24,7 +24,7 @@ fn default_status() -> String {
 }
 
 fn default_limit() -> i64 {
-    100
+    50
 }
 
 fn default_priority() -> String {
