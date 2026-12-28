@@ -357,6 +357,16 @@ Dates without a `timezone` use `TICKTICK_TIMEZONE` (IANA name) if set, else the 
 
 Pass `dry_run: true` to `add_task` to inspect the request without creating a task. The result includes `dryRun: true`. Project and column names can trigger lookups. An uncached Inbox stays `inbox` and its column stays unresolved to avoid writing a temporary probe task.
 
+### Batch operations
+
+| Tool | Usage |
+| --- | --- |
+| `add_tasks`, `edit_tasks` | Pass `tasks` containing individual `add_task` or `edit_task` inputs. To preview a batch of creates, set `dry_run: true` on every item. |
+| `move_tasks` | Pass `moves` containing `task_id`, `from_project` and `to_project` per item. One request moves all tasks. Use `fetch_tasks: true` to also read each destination like the CLI. A failed read returns the task and destination IDs. |
+| `delete_tasks`, `set_subtasks`, `unparent_tasks` | Pass `project` and `task_ids`. Setting parents also requires `parent_id`. A deleted task can still be returned by ID. Check the active list or `list_trash` to confirm removal. |
+
+Batch creates, edits, deletes and parent changes return ordered results with `id` (the input title for creates), `status`, and `data` or `error`. If any item fails, the tool reports an error with the full results. Check those results before retrying. Successful writes are kept.
+
 ### stdio (default)
 
 For an MCP client config such as Claude Code's `.mcp.json`:
