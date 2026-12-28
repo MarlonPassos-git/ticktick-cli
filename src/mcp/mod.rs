@@ -170,6 +170,9 @@ impl ServerHandler for TickTickServer {
                 ))
                 .into());
             }
+            if self.extended {
+                tools::apply_query_defaults(&request.name, args);
+            }
             coerce::coerce_arguments(&tool.input_schema, args);
         }
         let output_schema = tool.output_schema.clone();
