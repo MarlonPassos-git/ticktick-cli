@@ -357,6 +357,15 @@ Dates without a `timezone` use `TICKTICK_TIMEZONE` (IANA name) if set, else the 
 
 Pass `dry_run: true` to `add_task` to inspect the request without creating a task. The result includes `dryRun: true`. Project and column names can trigger lookups. An uncached Inbox stays `inbox` and its column stays unresolved to avoid writing a temporary probe task.
 
+### Projects and habits
+
+| Tool | Usage |
+| --- | --- |
+| `list_projects`, `edit_project` | Use `archived: true` to list only closed projects. Set `kind` on edit to change the project type. |
+| `archive_projects`, `unarchive_projects` | Pass `projects` as a list of names or IDs. These operations set the closed flag and keep the tasks. |
+| `add_habit`, `edit_habit` | Pass a section ID directly to v2. Section names still use the v1 lookup. |
+| `unarchive_habits` | Pass `habits` as a list of names or IDs. Restores the complete records with active status (v2). |
+
 ### stdio (default)
 
 For an MCP client config such as Claude Code's `.mcp.json`:
