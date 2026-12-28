@@ -35,6 +35,7 @@ pub fn router(extended: bool) -> ToolRouter<TickTickServer> {
     if extended {
         router += TickTickServer::project_archives_router();
         router += TickTickServer::habit_archives_router();
+        router += TickTickServer::focus_timers_router();
     } else {
         for route in router.map.values_mut() {
             let schema = Arc::make_mut(&mut route.attr.input_schema);
