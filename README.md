@@ -361,7 +361,7 @@ Use `ticktick-cli mcp --extended` (or `"args": ["mcp", "--extended"]` in a clien
 | --- | --- |
 | `add_task` | Set `dry_run: true` to preview the request with `dryRun: true`. Project and column names can trigger lookups. An uncached inbox stays `inbox` and its column stays unresolved, avoiding the temporary inbox probe. |
 | `add_task`, `edit_task` | Set `repeat` to a TickTick rule such as `RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=TH`. Use `clear_repeat: true` on edit to end the series. Omit both to keep its rule. |
-| `edit_task` | Set `start` with `duration` (e.g. `30m`) instead of `due`, or use `all_day` to change how a date is displayed. Replace the checklist with `items` (all unchecked) or remove it with `[]`. Use `clear_content` or `clear_desc` to remove the corresponding text. |
+| `edit_task` | Set `start` with `duration` (e.g. `30m`) to compute `due`. Replace the checklist with `items` (all unchecked) or remove it with `[]`. Use `clear_content` or `clear_desc` to remove the corresponding text. |
 | `list_projects`, `edit_project` | Use `archived: true` to list only closed projects. Set `kind` on edit to change the project type. |
 | `archive_projects`, `unarchive_projects` | Pass `projects` as a list of names or IDs. These operations set the closed flag and keep the tasks. |
 | `unarchive_habits` | Pass `habits` as a list of names or IDs. Restores the complete records with active status (v2). |
@@ -372,6 +372,8 @@ Use `ticktick-cli mcp --extended` (or `"args": ["mcp", "--extended"]` in a clien
 | `add_tasks`, `edit_tasks` | Pass `tasks` containing individual `add_task` or `edit_task` inputs. To preview a batch of creates, set `dry_run: true` on every item. |
 | `move_tasks` | Pass `moves` containing `task_id`, `from_project` and `to_project` per item. One request moves all tasks. Use `fetch_tasks: true` to also read each destination like the CLI. A failed read returns the task and destination IDs. |
 | `delete_tasks`, `set_subtasks`, `unparent_tasks` | Pass `project` and `task_ids`. Setting parents also requires `parent_id`. Deletes are permanent. |
+
+For `add_task` and `edit_task`, a time on either `start` or `due` makes the task timed. You can set `all_day` explicitly even without dates. With `duration`, supply a timed `start` and omit `due`. For compatibility, `add_task` also accepts a timed `due` as the start when `start` is omitted.
 
 Batch creates, edits, deletes and parent changes return ordered results with `id` (the input title for creates), `status`, and `data` or `error`. If any item fails, the tool reports an error with the full results. Check those results before retrying. Successful writes are kept.
 
