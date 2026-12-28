@@ -374,7 +374,7 @@ Use `ticktick-cli mcp --extended` (or `"args": ["mcp", "--extended"]` in a clien
 | `get_profile`, `get_settings` | Read the CLI account profile (including status) and settings from clients without resource support. Both require a v2 session. |
 | `add_tasks`, `edit_tasks` | Pass `tasks` containing individual `add_task` or `edit_task` inputs. To preview a batch of creates, set `dry_run: true` on every item. |
 | `move_tasks` | Pass `moves` containing `task_id`, `from_project` and `to_project` per item. One request moves all tasks. Use `fetch_tasks: true` to also read each destination like the CLI. A failed read returns the task and destination IDs. |
-| `delete_tasks`, `set_subtasks`, `unparent_tasks` | Pass `project` and `task_ids`. Setting parents also requires `parent_id`. Deletes are permanent. |
+| `delete_tasks`, `set_subtasks`, `unparent_tasks` | Pass `project` and `task_ids`. Setting parents also requires `parent_id`. A deleted task can still be returned by ID. Check the active list or `list_trash` to confirm removal. |
 
 For `add_task` and `edit_task`, a time on either `start` or `due` makes the task timed. You can set `all_day` explicitly even without dates. With `duration`, supply a timed `start` and omit `due`. For compatibility, `add_task` also accepts a timed `due` as the start when `start` is omitted.
 
