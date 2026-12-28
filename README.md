@@ -364,6 +364,7 @@ Use `ticktick-cli mcp --extended` (or `"args": ["mcp", "--extended"]` in a clien
 | `edit_task` | Set `start` with `duration` (e.g. `30m`) to compute `due`. Replace the checklist with `items` (all unchecked) or remove it with `[]`. Use `clear_content` or `clear_desc` to remove the corresponding text. |
 | `list_projects`, `edit_project` | Use `archived: true` to list only closed projects. Set `kind` on edit to change the project type. |
 | `archive_projects`, `unarchive_projects` | Pass `projects` as a list of names or IDs. These operations set the closed flag and keep the tasks. |
+| `add_habit`, `edit_habit` | Pass a section ID directly to v2. Section names still use the v1 lookup. |
 | `unarchive_habits` | Pass `habits` as a list of names or IDs. Restores the complete records with active status (v2). |
 | `focus_start` | Start a pomodoro (default 25 minutes) or stopwatch with `mode` (`pomo` or `stopwatch`). Optional `duration_minutes` for pomodoros and `task_id` for either mode. Requires a v2 session. |
 | `focus_pause`, `focus_resume`, `focus_stop` | Control the current timer. Stop sends the CLI's drop and exit operations. To record historical work, use `focus_save`. |
