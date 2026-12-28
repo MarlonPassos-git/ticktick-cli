@@ -369,6 +369,11 @@ Use `ticktick-cli mcp --extended` (or `"args": ["mcp", "--extended"]` in a clien
 | `focus_pause`, `focus_resume`, `focus_stop` | Control the current timer. Stop sends the CLI's drop and exit operations. To record historical work, use `focus_save`. |
 | `query_events`, `query_focus_log` | Both accept optional `from_date` and `to_date` in `YYYY-MM-DD`. Calendar defaults to seven days either side of today, ending at UTC midnight. Focus defaults to the past 30 days and includes the entire final day when supplied. |
 | `get_profile`, `get_settings` | Read the CLI account profile (including status) and settings from clients without resource support. Both require a v2 session. |
+| `add_tasks`, `edit_tasks` | Pass `tasks` containing individual `add_task` or `edit_task` inputs. To preview a batch of creates, set `dry_run: true` on every item. |
+| `move_tasks` | Pass `moves` containing `task_id`, `from_project` and `to_project` per item. One request moves all tasks. Use `fetch_tasks: true` to also read each destination like the CLI. A failed read returns the task and destination IDs. |
+| `delete_tasks`, `set_subtasks`, `unparent_tasks` | Pass `project` and `task_ids`. Setting parents also requires `parent_id`. Deletes are permanent. |
+
+Batch creates, edits, deletes and parent changes return ordered results with `id` (the input title for creates), `status`, and `data` or `error`. If any item fails, the tool reports an error with the full results. Check those results before retrying. Successful writes are kept.
 
 ### stdio (default)
 

@@ -42,6 +42,7 @@ pub fn router(extended: bool) -> ToolRouter<TickTickServer> {
         router += TickTickServer::calendar_query_router()
             + TickTickServer::focus_query_router()
             + TickTickServer::account_router();
+        router += TickTickServer::task_batches_router();
     } else {
         for route in router.map.values_mut() {
             let schema = Arc::make_mut(&mut route.attr.input_schema);

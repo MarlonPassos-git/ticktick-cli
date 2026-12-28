@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `mcp --extended` adds `archive_projects`, `unarchive_projects`, `unarchive_habits`, an `archived` filter on `list_projects`, and `kind` on `edit_project`.
 - `mcp --extended` adds `focus_start`, `focus_pause`, `focus_resume` and `focus_stop` for live pomodoro and stopwatch sessions.
 - In `mcp --extended`, query events and focus logs with optional CLI-style date bounds and read the account profile and settings as tools.
+- In `mcp --extended`, batch task tools create, edit, move, delete, set parents and remove parents. Moves use one write. Other operations report individual outcomes in input order.
 
 ## [1.0.0-rc.7]
 
