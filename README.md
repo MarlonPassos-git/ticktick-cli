@@ -367,6 +367,8 @@ Use `ticktick-cli mcp --extended` (or `"args": ["mcp", "--extended"]` in a clien
 | `unarchive_habits` | Pass `habits` as a list of names or IDs. Restores the complete records with active status (v2). |
 | `focus_start` | Start a pomodoro (default 25 minutes) or stopwatch with `mode` (`pomo` or `stopwatch`). Optional `duration_minutes` for pomodoros and `task_id` for either mode. Requires a v2 session. |
 | `focus_pause`, `focus_resume`, `focus_stop` | Control the current timer. Stop sends the CLI's drop and exit operations. To record historical work, use `focus_save`. |
+| `query_events`, `query_focus_log` | Both accept optional `from_date` and `to_date` in `YYYY-MM-DD`. Calendar defaults to seven days either side of today, ending at UTC midnight. Focus defaults to the past 30 days and includes the entire final day when supplied. |
+| `get_profile`, `get_settings` | Read the CLI account profile (including status) and settings from clients without resource support. Both require a v2 session. |
 
 ### stdio (default)
 
