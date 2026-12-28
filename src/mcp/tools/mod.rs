@@ -79,6 +79,17 @@ pub fn router(extended: bool) -> ToolRouter<TickTickServer> {
             "Return check-ins after '{CLI_HABIT_AFTER}' (UTC), 'today', 'yesterday', or YYYY-MM-DD."
         )
         .into();
+
+        // A recurring task keeps its ID when TickTick advances to the next occurrence.
+        let complete = &mut router
+            .map
+            .get_mut("complete_task")
+            .expect("complete_task route")
+            .attr;
+        complete.annotations.get_or_insert_default().idempotent_hint = Some(false);
+        if let Some(description) = &mut complete.description {
+            description.to_mut().push_str("\n\nFor recurring tasks, complete each occurrence once. If the result is uncertain, read the task and its history before retrying.");
+        }
     } else {
         for route in router.map.values_mut() {
             let schema = Arc::make_mut(&mut route.attr.input_schema);

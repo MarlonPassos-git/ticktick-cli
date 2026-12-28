@@ -10,12 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `mcp --extended` opts into CLI extensions over stdio or HTTP. `add_task` accepts `dry_run: true` to preview the task without writing, even for an uncached inbox. Plain `mcp` keeps the Python contract.
-- `mcp --extended` accepts `repeat` on `add_task` and `edit_task`, and `clear_repeat` on `edit_task`. Omitting both leaves the rule untouched.
+- `mcp --extended` accepts `repeat` on `add_task` and `edit_task`, and `clear_repeat` on `edit_task`. Omitting both leaves the rule untouched. The extended server marks completion as non-idempotent because a retry can complete another occurrence.
 - In `mcp --extended`, `edit_task` accepts a duration, an explicit all-day flag, checklist replacement and independent content or description removal.
 - `mcp --extended` adds `archive_projects`, `unarchive_projects`, `unarchive_habits`, an `archived` filter on `list_projects`, and `kind` on `edit_project`. `add_habit` and `edit_habit` skip the v1 section lookup for IDs.
 - `mcp --extended` adds `focus_start`, `focus_pause`, `focus_resume` and `focus_stop` for live pomodoro and stopwatch sessions.
 - In `mcp --extended`, query events and focus logs with optional CLI-style date bounds and read the account profile and settings as tools. Completed tasks across all projects default to 50 results and habit history starts 30 days ago in UTC.
 - In `mcp --extended`, batch task tools create, edit, move, delete, set parents and remove parents. Moves use one write. Other operations report individual outcomes in input order.
+
+### Fixed
+
+- `task edit --clear-repeat` and `edit_task` send an empty rule. The API accepts a null rule but leaves the previous recurrence in place.
 
 ## [1.0.0-rc.7]
 
